@@ -49,7 +49,7 @@ flowchart LR
   NN --> E
 ```
 
-Inside one fringe that inverse is already solved, so a tie on clean data is the expected result. Field MSE, the mean of `(ΔBx)² + (ΔBy)²` over 500 held-out samples, is `0.00191` for least squares and `0.00188` for both nets at 1000 training fields. That is the readout-noise floor. The fringe slope at zero field is `½V ≈ 0.41`, so `σ = 0.02` costs about `0.05` of field per axis, and six axes combine to an MSE near `0.0016`. The measured floor sits about 20% higher because the slope falls as `cos φ` away from zero field.
+Inside one fringe that inverse is already solved, so a tie on clean data is the expected result. Field MSE, the mean of `(ΔBx)² + (ΔBy)²` over 500 held-out samples, is `0.00191` for least squares and `0.00188` for both nets at 1000 training fields. That is the readout-noise floor. The fringe slope at zero field is `½V ≈ 0.41`, so `σ = 0.02` costs about `0.05` of field per axis, and six axes combine to an MSE near `0.0016`. The measured floor sits about 20% higher because the slope falls as `cos φ` away from zero field. Averaged over the 500 test fields with that slope, the Cramér-Rao bound for this readout is `0.00189`, 1% under the measured floor ([test](crates/clifford-nn/src/mag_eval.rs)).
 
 Rotation is where the two nets separate. Equivariance error is the RMS gap between rotating an estimate and estimating on the rotated sensor. At 1000 training fields it is `0.00092` for Clifford and `0.00152` for flat. The classical inversion is at `6e-8`. Same field error. Clifford sits closer to the group action: a platform rotation `R` sends `B` to `R B`, and the geometric product obeys `R (a b) R̃ = (R a R̃)(R b R̃)`.
 
