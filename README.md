@@ -26,7 +26,7 @@ Clifford wins one row of four, the one where the decoder has to multiply a reado
 
 ## The sensor
 
-A spin-1/2 sits in an unknown planar field `B`. A Ramsey sequence lets it precess for a time `T`, then a readout gives the probability `P` that it ended in the excited state. The sensor repeats this along six unit axes spread over a half-circle, with the whole set turned to a random orientation for each sample. The second pulse has phase `-π/2`, which puts zero field on the steepest part of the fringe:
+A spin-1/2 sits in an unknown planar field `B`. A Ramsey sequence lets it precess for a time `T`, then a readout gives the probability `P` that it ended in the excited state. The sensor repeats this along six unit axes spread over a half-circle, with the whole set turned to a random orientation for each sample. The second pulse has phase `−π/2`, which puts zero field on the steepest part of the fringe:
 
 ```
 φ = γ T (B · u)
@@ -49,7 +49,7 @@ flowchart LR
   NN --> E
 ```
 
-Inside one fringe that inverse is already solved, so a tie on clean data is the expected result. Field MSE, the mean of `(ΔBx)² + (ΔBy)²` over 500 held-out samples, is `0.00191` for least squares and `0.00188` for both nets at 1000 training fields. That is the readout-noise floor. The fringe slope at zero field is `½V ≈ 0.41`, so `σ = 0.02` costs about `0.05` of field per axis, and six axes combine to an MSE near `0.0016`. The measured floor sits about 20% higher because the slope falls as `cos φ` away from zero field. Averaged over the 500 test fields with that slope, the Cramér-Rao bound for this readout is `0.00189`, 1% under the measured floor ([test](crates/clifford-nn/src/mag_eval.rs)).
+Inside one fringe that inverse is already solved, so a tie on clean data is the expected result. Field MSE, the mean of `(ΔBx)² + (ΔBy)²` over 500 held-out samples, is `0.00191` for least squares and `0.00188` for both nets at 1000 training fields. That is the readout-noise floor. The fringe slope at zero field is `½V ≈ 0.41`, so `σ = 0.02` costs about `0.05` of field per axis, and six axes combine to an MSE near `0.0016`. The measured floor sits about 20% higher because the slope falls as `cos φ` away from zero field. Averaged over the 500 test fields with that slope, the Cramér-Rao bound for this readout is `0.00189` ([test](crates/clifford-nn/src/mag_eval.rs)). Least squares sits 1% above it and the nets 1% below, both well inside the sampling noise of 500 test fields.
 
 ## What the layer computes
 
@@ -213,7 +213,7 @@ crates/clifford-nn/src/
   bin/                           one binary per experiment, plus plot_mag_results
 crates/clifford-net/             weight snapshots, federated averaging, federated_nbody
 docs/                            glossary, whitepaper, paper draft, design notes, figures
-results/                         CSVs from the last run
+results/                         sweep CSVs, generated and gitignored
 scripts/reproduce.sh             every number and figure in one command
 ```
 
