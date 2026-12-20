@@ -1,4 +1,29 @@
 //! Cl(2,0) Euclidean geometric algebra: multivectors `a + b*e1 + c*e2 + d*e12`.
+//!
+//! The product of the two basis vectors is the unit bivector. Order matters,
+//! and the bivector squares to -1:
+//!
+//! ```
+//! use clifford_math::{geometric_product, Multivector2};
+//!
+//! let e1 = Multivector2::vector(1.0, 0.0);
+//! let e2 = Multivector2::vector(0.0, 1.0);
+//! let e12 = geometric_product(e1, e2);
+//! assert_eq!(e12, Multivector2::bivector(1.0));
+//! assert_eq!(geometric_product(e2, e1), Multivector2::bivector(-1.0));
+//! assert_eq!(geometric_product(e12, e12), Multivector2::scalar(-1.0));
+//! ```
+//!
+//! A rotor turns a vector through the sandwich product R x R̃:
+//!
+//! ```
+//! use clifford_math::{rotor_from_angle, sandwich, Multivector2};
+//!
+//! let quarter_turn = rotor_from_angle(std::f32::consts::FRAC_PI_2);
+//! let (x, y) = sandwich(quarter_turn, Multivector2::vector(1.0, 0.0)).vector_part();
+//! assert!(x.abs() < 1e-6);
+//! assert!((y - 1.0).abs() < 1e-6);
+//! ```
 
 use std::ops::{Add, Mul, Neg, Sub};
 
