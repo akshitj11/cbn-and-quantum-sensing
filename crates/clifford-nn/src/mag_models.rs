@@ -51,7 +51,7 @@ fn vec_grad(ex: f32, ey: f32) -> Multivector2 {
 
 /// Message-passing Clifford magnetometer network.
 ///
-/// Message input (1 channel): `scalar(P_k - 0.5) + vector(u_k)` per measurement.
+/// Message input (1 channel): the vector `(P_k - 0.5) * u_k` per measurement.
 /// Update input (`hidden + 1` channels): aggregated messages ++ a constant
 /// `ONE` channel (lets the model learn an additive bias, e.g. hard-iron).
 /// Output (1 channel): the field estimate, read from the vector grade.
