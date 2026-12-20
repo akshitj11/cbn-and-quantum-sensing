@@ -149,12 +149,20 @@ Multiplying rms by `γ T √n` takes out the shot count and the evolution time. 
 
 ## What the numbers allow
 
-1. On a known Ramsey likelihood, a Clifford net is an efficient function class for the inverse. Least squares already attains it.
-2. When the inverse needs a scalar readout multiplied onto a direction, that product is one geometric product in Cl(2,0). A 67-parameter tanh MLP does not form it in 500 examples.
-3. When the inverse needs a world-frame gain and bias removed, the flat net is the better function class.
-4. Under binomial readout, both nets match the Cramér-Rao scaling. Sensitivity is set by `n`, `V`, and `T`.
+```mermaid
+flowchart TD
+  q{"What does the decoder have to add?"}
+  q -->|nothing beyond the known model| ls["Least squares: on the noise floor and exactly equivariant"]
+  q -->|a scalar readout times its axis| cl["Clifford layer: the product is built in, on the floor from 20 labels"]
+  q -->|a world-frame gain and offset| fl["Flat linear layer: within 16% of the oracle"]
+```
 
-The claim these runs refuse is that a Clifford network upgrades the sensor. In this regime, sensing is extracting `B` from shots, and that extraction is an arcsin and a 2×2 solve.
+1. With a known Ramsey likelihood, least squares is already on the noise floor, and both nets only match it.
+2. When the inverse needs a scalar readout multiplied onto a direction, that product is one geometric product in Cl(2,0). The 67-parameter tanh MLP in this sweep does not form it from 500 examples.
+3. When the inverse needs a world-frame gain and offset removed, the flat net comes within 16% of the oracle, and Clifford is 6× worse than flat.
+4. Under binomial readout every estimator follows the Cramér-Rao scaling. The nets go under the unbiased bound only by shrinking toward the training disk.
+
+The claim these runs refuse is that a Clifford network upgrades the sensor. In this regime, sensing means getting `B` out of shots, and that takes an arcsin and a 2×2 solve.
 
 ## The rest of the repo
 
