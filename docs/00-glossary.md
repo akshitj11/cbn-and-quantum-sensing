@@ -14,3 +14,15 @@ Short definitions for the terms the README, the whitepaper, and the code use.
 - **Rotor**: a unit even element `R = cos(θ/2) − sin(θ/2) e12` (`rotor_from_angle`). The sandwich `R x R̃` turns the vector part of `x` counter-clockwise by θ and leaves the scalar and bivector unchanged.
 - **Clifford linear layer**: for each output channel, the sum over input channels of `GP(input_j, weight_ij)`, with one learned multivector weight per pair (`CliffordLinear`). It is exactly rotation-equivariant when every weight is even. A vector part in any weight breaks that.
 - **VJP**: vector-Jacobian product, the backward pass of one operation. `gp_vjp` returns the gradients of a geometric product with respect to both operands.
+
+## Sensing
+
+- **Ramsey sequence**: a π/2 pulse, free precession for a time T, a second π/2 pulse, then a readout of the excited-state probability P. The simulator sets the second pulse's phase to −π/2, which puts the operating point on the steepest part of the fringe: P = ½(1 + V sin φ).
+- **Phase**: φ_k = γT(B · u_k), the angle the spin accumulates from the field component along axis u_k.
+- **γ**: the gyromagnetic constant, which converts field into precession rate. The simulator uses γ = 1 and T = 1, so field and phase share units.
+- **Fringe**: P as a function of φ. Fields are drawn uniformly in the disk |B| ≤ 0.8, so |φ| ≤ 0.8 rad and sin φ stays monotonic. Every record has one inverse.
+- **T2 and contrast**: T2 is the coherence time. Decoherence during T scales the fringe by V = exp(−T/T2), which is 0.82 at the default T2 = 5.
+- **Readout noise**: the default noise model, Gaussian noise with σ = 0.02 added to each probability.
+- **Shot noise**: the alternative model. P is estimated from n projective shots as a binomial count divided by n, with variance P(1 − P)/n.
+- **Hard-iron and soft-iron**: sensor defects applied to the field before projection, B_eff = diag(s) B + h. Hard-iron is the offset h and soft-iron is the per-axis gain s. In this simulator both act along the world axes and stay fixed across samples.
+- **Naive and oracle fits**: the classical least-squares estimator (`ClassicalEstimator`) under two beliefs. The naive fit assumes h = 0, s = (1, 1), and the nominal T2 = 5. The oracle knows the true h, s, and T2.
