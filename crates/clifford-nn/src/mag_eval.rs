@@ -232,6 +232,30 @@ mod tests {
     }
 
     #[test]
+    fn clifford_mag_is_equivariant_with_even_weights() {
+        // Even weights commute with rotors, and the constant ONE channel then
+        // adds only scalar and bivector terms, so the estimate rotates with the
+        // axes. The default weights carry vector parts and do not.
+        let data = generate_dataset(&cfg(), 64, 4);
+        let thetas = [0.4, 1.2, 2.5, 4.0];
+        let full = CliffordMag::new(8);
+        let mut even = full.clone();
+        for layer in [&mut even.msg, &mut even.upd] {
+            for w in layer.weights.iter_mut().flatten() {
+                w.e1 = 0.0;
+                w.e2 = 0.0;
+            }
+        }
+        let even_err = equivariance_error(&even, &data, &thetas);
+        let full_err = equivariance_error(&full, &data, &thetas);
+        assert!(even_err < 1e-5, "even={even_err}");
+        assert!(
+            full_err > 100.0 * even_err.max(1e-7),
+            "full={full_err} even={even_err}"
+        );
+    }
+
+    #[test]
     fn crb_decreases_with_more_shots() {
         use crate::magnetometer::base_axes;
         let c = cfg();
