@@ -1,7 +1,7 @@
 [package]
 name = "clifford-nn"
 version = "0.1.0"
-description = "Tiny Clifford linear layers and synthetic flow data"
+description = "Cl(2,0) layers with analytic gradients, a Ramsey magnetometer simulator, and n-body message passing"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
