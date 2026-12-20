@@ -11,6 +11,19 @@ The sensor reports how strongly a magnetic field points along each of six direct
 
 Everything runs on a CPU in plain Rust, with hand-written gradients for the geometric product and a seeded simulator. [`scripts/reproduce.sh`](scripts/reproduce.sh) rebuilds every number and figure below in about a minute. The [writeup](https://www.akshitjoshi.in/technical-writeups/clifford-neural-layer-and-quantum-sensing) tells the story, the [whitepaper](docs/clifford-magnetometer-whitepaper.md) has the full tables, and the [paper draft](docs/arxiv/main.pdf) is the same study in six pages.
 
+## Results at a glance
+
+| Setting | Metric | Clifford | Best other |
+|---|---|---:|---|
+| Clean readout, 1000 labeled fields | field MSE | 0.00188 | 0.00188 flat, 0.00191 least squares |
+| Raw readout and axis, 20 labeled fields | field MSE | 0.00196 | 0.432 tanh MLP |
+| Calibration defect at its largest, d = 1 | field MSE | 0.0171 | 0.00278 flat |
+| Binomial readout, 512 shots per axis | rms / √CRB | 0.988 | 0.986 least squares |
+
+Clifford wins one row of four, the one where the decoder has to multiply a readout onto its axis.
+
+![Field MSE against training-set size on log axes: Clifford raw sits on the least-squares floor near 0.002 from 20 samples; the tanh MLP only falls from 0.43 to the always-predict-zero line at 0.32.](docs/figures/mag_efficiency.svg)
+
 ## From six readouts to a field
 
 A spin-1/2 precesses in an unknown planar field. You then read the probability it is still spin-up. Repeat that along six unit axes, with the control phase at `-π/2`, so the fringe is steepest at zero field:
