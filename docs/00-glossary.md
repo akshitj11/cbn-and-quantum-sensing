@@ -26,3 +26,14 @@ Short definitions for the terms the README, the whitepaper, and the code use.
 - **Shot noise**: the alternative model. P is estimated from n projective shots as a binomial count divided by n, with variance P(1 − P)/n.
 - **Hard-iron and soft-iron**: sensor defects applied to the field before projection, B_eff = diag(s) B + h. Hard-iron is the offset h and soft-iron is the per-axis gain s. In this simulator both act along the world axes and stay fixed across samples.
 - **Naive and oracle fits**: the classical least-squares estimator (`ClassicalEstimator`) under two beliefs. The naive fit assumes h = 0, s = (1, 1), and the nominal T2 = 5. The oracle knows the true h, s, and T2.
+
+## Metrics
+
+- **Field MSE**: the mean of (ΔBx)² + (ΔBy)² over 500 held-out samples. The two components are summed, not averaged.
+- **RMS field error**: the square root of the field MSE.
+- **Noise floor**: the field MSE least squares reaches on the default protocol (Gaussian readout, no defect), 0.00191. It is set by σ, V, the field range, and the six axes, not by the model.
+- **Equivariance error**: the RMS gap between rotating a model's estimate and estimating on a rotated apparatus, averaged over the held-out set and four angles (0.4, 1.2, 2.5, and 4.0 rad). Zero means the estimate turns exactly with the sensor.
+- **Fisher information**: F = Σ_k (∂P_k/∂B)(∂P_k/∂B)ᵀ / Var(P_k), a 2×2 matrix measuring how much one record says about B.
+- **Cramér-Rao bound (CRB)**: tr(F⁻¹), the smallest field MSE an unbiased estimator can reach from a given number of shots.
+- **rms/√CRB**: RMS field error divided by the square root of the bound. Near 1 means the estimator uses the information in the shots. An unbiased estimator sits below 1 only by sampling scatter on a finite test set. A biased one, such as a net that shrinks its estimates toward the centre of the training disk, can sit lower.
+- **Sensitivity**: γT√n · rms, the RMS error rescaled by the shot count so runs at different n share one axis. Lower is better. An efficient estimator holds it constant as n grows.
