@@ -221,4 +221,10 @@ scripts/reproduce.sh             every number and figure in one command
 
 ## Limits
 
-This is simulation. The repo has no NV-center, fluxgate, or SQUID log. Noise and T2 are part of the model. The sensor is an ideal planar vector magnetometer, so full rotation equivariance is a property of the simulator. A real NV-center has fixed crystal axes. You would pass those axes in as data, which this model already does, and you would stop treating the net as equivariant by construction. The operating point stays inside one fringe, exactly where a 2×2 solve is strong. The algebra is Cl(2,0). A 3D Bloch magnetometer is a later algebra, and rerunning the easy inverse in Cl(3,0) would reproduce the clean-data tie. The measurement that can still change the story is a wrapped-fringe, multi-`T` protocol, or a real vector-magnetometer log, through the same three estimators.
+- Everything is simulated. The repo has no NV-center, fluxgate, or SQUID log, and the noise and T2 are part of the model.
+- The sensor is an ideal planar vector magnetometer, so full rotation symmetry is a property of the simulator. A real NV center has fixed crystal axes. The models already take the axes as data, but a net for that device could not be treated as equivariant by construction.
+- Every field stays inside one fringe, which is where an arcsin and a 2×2 solve are strongest. A wrapped-fringe or multi-`T` protocol, or a real vector-magnetometer log run through the same three estimators, could still change the conclusions.
+- The algebra is Cl(2,0). A 3D Bloch-sphere magnetometer needs Cl(3,0), which this repo does not implement.
+- The MLP baseline is small: one tanh layer, 67 parameters, 600 epochs. A wider MLP, or one given an explicit multiply, is a stronger baseline and is not in the sweep.
+- A Clifford net restricted to even weights is exactly equivariant throughout training. None is trained here, so its field error, and whether the calibration gap survives the restriction, are unmeasured.
+- Within each experiment both nets use the same learning rate and epoch count, and the sweeps do not vary either.
