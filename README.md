@@ -123,7 +123,7 @@ cargo run -p clifford-nn --release --bin train_mag_efficiency
 cargo run -p clifford-nn --release --bin train_mag_shots
 ```
 
-`train_magnetometer` is the clean inversion and the equivariance check. `train_mag_misspec` is the defect table. `train_mag_efficiency` is the raw-product sweep. `train_mag_shots` is the binomial readout against the Cramér-Rao bound. CSVs land in `results/`. The protocol is specified in [docs/superpowers/specs/2026-10-17-clifford-magnetometer-stream-design.md](docs/superpowers/specs/2026-10-17-clifford-magnetometer-stream-design.md). An unsubmitted LaTeX recast of the note is in [docs/arxiv/](docs/arxiv/README.md).
+`train_magnetometer` is the clean inversion and the equivariance check. `train_mag_misspec` is the defect table. `train_mag_efficiency` is the raw-product sweep. `train_mag_shots` is the binomial readout against the Cramér-Rao bound. CSVs land in `results/`. The protocol is specified in [docs/design/2026-10-17-clifford-magnetometer-stream-design.md](docs/design/2026-10-17-clifford-magnetometer-stream-design.md). An unsubmitted LaTeX recast of the note is in [docs/arxiv/](docs/arxiv/README.md).
 
 ## Limits
 

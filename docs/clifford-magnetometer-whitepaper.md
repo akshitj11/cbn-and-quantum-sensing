@@ -162,6 +162,6 @@ cargo run -p clifford-nn --release --bin train_mag_efficiency
 cargo run -p clifford-nn --release --bin train_mag_shots
 ```
 
-CSVs land in `results/`. The design note that specifies the protocol is `docs/superpowers/specs/2026-10-17-clifford-magnetometer-stream-design.md`.
+CSVs land in `results/`. The design note that specifies the protocol is [`docs/design/2026-10-17-clifford-magnetometer-stream-design.md`](design/2026-10-17-clifford-magnetometer-stream-design.md).
 
 If you want a next measurement that could still change the story, it is not "add Cl(3,0) and rerun the easy inverse." It is a wrapped-fringe, multi-`T` protocol, or a real (even public) vector-magnetometer log, with the same three estimators and the same refusal to call a noise-floor tie a sensing win.
