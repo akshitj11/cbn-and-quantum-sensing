@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="440" viewBox="0 0 820 440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">The flat net tracks the oracle; Clifford lags 6× at d = 1</title>
+<desc id="desc">Hard-iron, soft-iron, and T2 errors all grow with d. Field MSE on 500 held-out samples, nets averaged over 3 seeds.</desc>
+<rect x="0.5" y="0.5" width="819" height="439" rx="10" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#1f2328">The flat net tracks the oracle; Clifford lags 6× at d = 1</text>
+<text x="24" y="55" font-size="12.5" fill="#59636e">Hard-iron, soft-iron, and T2 errors all grow with d. Field MSE on 500 held-out samples, nets averaged over 3 seeds.</text>
+<line x1="76" y1="348.4" x2="570.0" y2="348.4" stroke="#e6e9ed"/>
+<text x="68.0" y="352.4" font-size="12" text-anchor="end" fill="#59636e">0.002</text>
+<line x1="76" y1="286.7" x2="570.0" y2="286.7" stroke="#e6e9ed"/>
+<text x="68.0" y="290.7" font-size="12" text-anchor="end" fill="#59636e">0.005</text>
+<line x1="76" y1="240.0" x2="570.0" y2="240.0" stroke="#e6e9ed"/>
+<text x="68.0" y="244.0" font-size="12" text-anchor="end" fill="#59636e">0.01</text>
+<line x1="76" y1="193.3" x2="570.0" y2="193.3" stroke="#e6e9ed"/>
+<text x="68.0" y="197.3" font-size="12" text-anchor="end" fill="#59636e">0.02</text>
+<line x1="76" y1="131.6" x2="570.0" y2="131.6" stroke="#e6e9ed"/>
+<text x="68.0" y="135.6" font-size="12" text-anchor="end" fill="#59636e">0.05</text>
+<line x1="76" y1="84.9" x2="570.0" y2="84.9" stroke="#e6e9ed"/>
+<text x="68.0" y="88.9" font-size="12" text-anchor="end" fill="#59636e">0.1</text>
+<line x1="102.5" y1="76" x2="102.5" y2="380.0" stroke="#e6e9ed"/>
+<text x="102.5" y="398.0" font-size="12" text-anchor="middle" fill="#59636e">0</text>
+<line x1="212.7" y1="76" x2="212.7" y2="380.0" stroke="#e6e9ed"/>
+<text x="212.7" y="398.0" font-size="12" text-anchor="middle" fill="#59636e">0.25</text>
+<line x1="323.0" y1="76" x2="323.0" y2="380.0" stroke="#e6e9ed"/>
+<text x="323.0" y="398.0" font-size="12" text-anchor="middle" fill="#59636e">0.5</text>
+<line x1="433.3" y1="76" x2="433.3" y2="380.0" stroke="#e6e9ed"/>
+<text x="433.3" y="398.0" font-size="12" text-anchor="middle" fill="#59636e">0.75</text>
+<line x1="543.5" y1="76" x2="543.5" y2="380.0" stroke="#e6e9ed"/>
+<text x="543.5" y="398.0" font-size="12" text-anchor="middle" fill="#59636e">1</text>
+<path d="M76,76 V380.0 H570.0" fill="none" stroke="#8c959f"/>
+<text x="323.0" y="424.0" font-size="12.5" text-anchor="middle" fill="#1f2328">defect level d</text>
+<text transform="translate(22 228.0) rotate(-90)" font-size="12.5" text-anchor="middle" fill="#1f2328">field MSE</text>
+<clipPath id="plot"><rect x="76" y="76" width="494" height="304"/></clipPath>
+<g clip-path="url(#plot)">
+<polyline points="102.5,351.4 323.0,186.7 543.5,103.3" fill="none" stroke="#7a7a7a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="102.5,351.4 323.0,348.8 543.5,336.1" fill="none" stroke="#009E73" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="102.5,352.7 323.0,273.2 543.5,203.9" fill="none" stroke="#0072B2" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="102.5,352.7 323.0,346.2 543.5,326.3" fill="none" stroke="#D55E00" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M102.5,345.9 L107.5,355.4 L97.5,355.4 Z" fill="#ffffff" stroke="#7a7a7a" stroke-width="2"/>
+<path d="M323.0,181.2 L328.0,190.7 L318.0,190.7 Z" fill="#ffffff" stroke="#7a7a7a" stroke-width="2"/>
+<path d="M543.5,97.8 L548.5,107.3 L538.5,107.3 Z" fill="#ffffff" stroke="#7a7a7a" stroke-width="2"/>
+<path d="M102.5,345.9 L108.0,351.4 L102.5,356.9 L97.0,351.4 Z" fill="#ffffff" stroke="#009E73" stroke-width="2"/>
+<path d="M323.0,343.3 L328.5,348.8 L323.0,354.3 L317.5,348.8 Z" fill="#ffffff" stroke="#009E73" stroke-width="2"/>
+<path d="M543.5,330.6 L549.0,336.1 L543.5,341.6 L538.0,336.1 Z" fill="#ffffff" stroke="#009E73" stroke-width="2"/>
+<circle cx="102.5" cy="352.7" r="4.5" fill="#ffffff" stroke="#0072B2" stroke-width="2"/>
+<circle cx="323.0" cy="273.2" r="4.5" fill="#ffffff" stroke="#0072B2" stroke-width="2"/>
+<circle cx="543.5" cy="203.9" r="4.5" fill="#ffffff" stroke="#0072B2" stroke-width="2"/>
+<rect x="98.5" y="348.7" width="8" height="8" fill="#ffffff" stroke="#D55E00" stroke-width="2"/>
+<rect x="319.0" y="342.2" width="8" height="8" fill="#ffffff" stroke="#D55E00" stroke-width="2"/>
+<rect x="539.5" y="322.3" width="8" height="8" fill="#ffffff" stroke="#D55E00" stroke-width="2"/>
+</g>
+<line x1="594.0" y1="84.0" x2="622.0" y2="84.0" stroke="#7a7a7a" stroke-width="2.2"/>
+<path d="M608.0,78.5 L613.0,88.0 L603.0,88.0 Z" fill="#ffffff" stroke="#7a7a7a" stroke-width="2"/>
+<text x="630.0" y="88.5" font-size="12.5" fill="#1f2328">least squares, naive</text>
+<line x1="594.0" y1="110.0" x2="622.0" y2="110.0" stroke="#009E73" stroke-width="2.2"/>
+<path d="M608.0,104.5 L613.5,110.0 L608.0,115.5 L602.5,110.0 Z" fill="#ffffff" stroke="#009E73" stroke-width="2"/>
+<text x="630.0" y="114.5" font-size="12.5" fill="#1f2328">least squares, oracle</text>
+<line x1="594.0" y1="136.0" x2="622.0" y2="136.0" stroke="#0072B2" stroke-width="2.2"/>
+<circle cx="608.0" cy="136.0" r="4.5" fill="#ffffff" stroke="#0072B2" stroke-width="2"/>
+<text x="630.0" y="140.5" font-size="12.5" fill="#1f2328">Clifford, 68 params</text>
+<line x1="594.0" y1="162.0" x2="622.0" y2="162.0" stroke="#D55E00" stroke-width="2.2"/>
+<rect x="604.0" y="158.0" width="8" height="8" fill="#ffffff" stroke="#D55E00" stroke-width="2"/>
+<text x="630.0" y="166.5" font-size="12.5" fill="#1f2328">flat, 70 params</text>
+</svg>
