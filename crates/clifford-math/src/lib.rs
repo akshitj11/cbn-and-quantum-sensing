@@ -267,6 +267,29 @@ mod tests {
     }
 
     #[test]
+    fn lesson_vector_path_is_scaled_rotation() {
+        // Vector in, vector out through one product: only the weight's scalar
+        // and bivector reach the output vector, so the map is v -> v (s + b e12),
+        // a rotation scaled by sqrt(s^2 + b^2). A diagonal gain diag(g1, g2)
+        // with g1 != g2 is not of this form.
+        let m = Multivector2::from_coeffs([1.3, -0.8, 0.5, 0.6]);
+        let v = Multivector2::vector(0.7, -0.4);
+        let (x, y) = geometric_product(v, m).vector_part();
+        assert_relative_eq!(x, m.s * v.e1 - m.e12 * v.e2, epsilon = 1e-6);
+        assert_relative_eq!(y, m.s * v.e2 + m.e12 * v.e1, epsilon = 1e-6);
+        assert_relative_eq!(x, 1.15, epsilon = 1e-5);
+        assert_relative_eq!(y, -0.10, epsilon = 1e-5);
+
+        // The images of e1 and e2 have equal length and stay orthogonal.
+        let (ax, ay) = geometric_product(Multivector2::vector(1.0, 0.0), m).vector_part();
+        let (bx, by) = geometric_product(Multivector2::vector(0.0, 1.0), m).vector_part();
+        let scale = (m.s * m.s + m.e12 * m.e12).sqrt();
+        assert_relative_eq!((ax * ax + ay * ay).sqrt(), scale, epsilon = 1e-6);
+        assert_relative_eq!((bx * bx + by * by).sqrt(), scale, epsilon = 1e-6);
+        assert_relative_eq!(ax * bx + ay * by, 0.0, epsilon = 1e-6);
+    }
+
+    #[test]
     fn gp_vjp_matches_finite_difference() {
         let a = Multivector2::from_coeffs([0.3, -1.1, 0.7, 0.4]);
         let b = Multivector2::from_coeffs([-0.2, 0.9, 1.3, -0.6]);
