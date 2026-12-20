@@ -1,4 +1,5 @@
-//! Two-node weight averaging over serialized Clifford model state.
+//! Weight averaging over serialized Clifford model state: two nodes with
+//! `average_snapshots` and `federated_round`, any number with `average_many`.
 
 use clifford_nn::CliffordLinear;
 use serde::{Deserialize, Serialize};
