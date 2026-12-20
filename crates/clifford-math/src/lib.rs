@@ -241,6 +241,32 @@ mod tests {
     }
 
     #[test]
+    fn lesson_even_weights_commute_with_rotation() {
+        // Scalar + bivector weights commute with every rotor, so a product with
+        // such a weight rotates with its input: (R x R~) w = R (x w) R~.
+        let r = rotor_from_angle(0.9);
+        let x = Multivector2::from_coeffs([0.4, -1.2, 0.7, 0.3]);
+        let even = Multivector2::from_coeffs([0.8, 0.0, 0.0, -0.5]);
+        let lhs = geometric_product(sandwich(r, x), even);
+        let rhs = sandwich(r, geometric_product(x, even));
+        for (a, b) in lhs.as_coeffs().iter().zip(rhs.as_coeffs().iter()) {
+            assert_relative_eq!(*a, *b, epsilon = 1e-5);
+        }
+
+        // A vector part in the weight breaks it.
+        let odd = Multivector2::from_coeffs([0.8, 0.6, 0.0, -0.5]);
+        let lhs = geometric_product(sandwich(r, x), odd);
+        let rhs = sandwich(r, geometric_product(x, odd));
+        let gap: f32 = lhs
+            .as_coeffs()
+            .iter()
+            .zip(rhs.as_coeffs().iter())
+            .map(|(a, b)| (a - b).abs())
+            .sum();
+        assert!(gap > 0.1, "gap={gap}");
+    }
+
+    #[test]
     fn gp_vjp_matches_finite_difference() {
         let a = Multivector2::from_coeffs([0.3, -1.1, 0.7, 0.4]);
         let b = Multivector2::from_coeffs([-0.2, 0.9, 1.3, -0.6]);
