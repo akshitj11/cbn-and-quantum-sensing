@@ -128,15 +128,24 @@ Equivariance stops being the right target here. A world-frame defect breaks the 
 
 ## Shot noise against the Cramér-Rao bound
 
-Gaussian `σ` is a convenience. A projective readout of `n` shots is a binomial count. Per axis, the slope is `dP/dB_proj = ½ V γ T cos φ`, the variance of the estimated probability is `P(1-P)/n`, and the Cramér-Rao bound is the trace of the inverse Fisher matrix summed over the six axes. The ratio that should travel is `rms / sqrt(CRB)`. A ratio near 1 means the estimator used the shots. A ratio of 0.5 would mean the Fisher matrix is wrong.
+![RMS field error against shots per axis on log axes: all three estimators fall as 1/√n along the dashed Cramér-Rao line, and the nets sit about 7% under it at 32 shots.](docs/figures/mag_shots.svg)
 
-| shots | classical rms | Clifford rms | flat rms | sqrt(CRB) | classical / bound | Clifford / bound |
+Gaussian `σ` is a convenience. A projective readout of `n` shots is a binomial count, so the estimated `P` has variance `P(1 − P)/n`. Each axis adds `(dP/dB)(dP/dB)ᵀ / Var(P)` to a 2×2 Fisher matrix, with slope `dP/dB = ½ V γ T cos φ · u`, and the bound on summed field MSE is the trace of its inverse. Averaged over the test fields, its square root is the dashed line. The number that should travel is `rms / √CRB`, and no unbiased estimator goes below 1.
+
+Sixteen times the shots, 32 to 512, cut rms by about four for every estimator, to `0.045` at 512. At 128 and 512 shots all three sit within 2% of the bound, which is about the sampling noise of 500 test fields. At 32 shots least squares is 6% above it, at `1.056`, and the nets are 7% under, at `0.929`. The bound is for unbiased estimators. A net trained on squared error shrinks toward the middle of the training disk, and that bias can beat the bound on MSE without any extra information in the likelihood.
+
+Multiplying rms by `γ T √n` takes out the shot count and the evolution time. What remains, `1.01` to `1.09` for least squares at every `n`, is set by the contrast, the fringe slope, and the six-axis geometry. The nets match that range from 128 shots up and read `0.96` at 32, which is the same shrinkage.
+
+<details>
+<summary>RMS field error and ratio to the bound, nets averaged over 3 seeds</summary>
+
+| shots | least squares | Clifford | flat | √CRB | least squares / bound | Clifford / bound |
 |---:|---:|---:|---:|---:|---:|---:|
 | 32 | 0.192 | 0.169 | 0.169 | 0.182 | 1.056 | 0.929 |
 | 128 | 0.0925 | 0.0898 | 0.0899 | 0.0910 | 1.016 | 0.987 |
 | 512 | 0.0448 | 0.0449 | 0.0449 | 0.0454 | 0.986 | 0.988 |
 
-Error scales as `1/sqrt(n)`. Sixteen times more shots, 32 to 512, cut rms by about four, from `0.192` to `0.045`. At 512 shots all three estimators sit on the bound. At 32 shots the nets are about 7% under the unbiased bound (ratio `0.929`). The Cramér-Rao statement is for unbiased estimators. A net trained on squared error shrinks toward the mean of the training disk, and that bias can beat the unbiased bound on MSE. It is not extra information in the likelihood. The classical inversion stays just above the bound, at `1.056`, which is the shape a correct Fisher matrix produces. Sensitivity in these units, `γ T sqrt(n)` times rms, sits between `1.01` and `1.09`. The shot count, the contrast, and the evolution time set it.
+</details>
 
 ## What the numbers allow
 
