@@ -186,7 +186,8 @@ pub fn gp_vjp(
     (grad_a, grad_b)
 }
 
-/// Unit rotor from angle θ (rotation in the e1-e2 plane): cos(θ/2) + sin(θ/2) e12.
+/// Unit rotor from angle θ: cos(θ/2) - sin(θ/2) e12. Under the sandwich
+/// R x R̃ it turns vectors counter-clockwise by θ in the e1-e2 plane.
 pub fn rotor_from_angle(theta: f32) -> Multivector2 {
     let half = theta * 0.5;
     Multivector2 {
