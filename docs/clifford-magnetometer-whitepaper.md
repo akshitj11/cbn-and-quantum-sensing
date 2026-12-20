@@ -77,6 +77,8 @@ and the naive fit still believes `h = 0`, `s = 1`, `T2 = 5`.
 | 0.5 | 0.0221 | 0.00199 | 0.00611 | 0.00207 |
 | 1.0 | 0.0761 | 0.00240 | 0.0171 | 0.00278 |
 
+![Field MSE against defect level: naive least squares climbs to 0.076, Clifford to 0.017, while flat and oracle least squares stay near 0.002 to 0.003.](figures/mag_misspec.svg)
+
 At `d = 1` the naive fit is about 40× the noise floor. The oracle is essentially back on the floor. The flat net tracks the oracle (`0.00278`). Clifford beats the naive fit (`0.017` vs `0.076`) and loses to the flat net by about 6×.
 
 The defect is a world-frame diagonal scale plus an offset. That is not a rotor. A model that wants to rotate its features is the wrong inductive bias for this calibration. A linear map on `v_k` plus a constant channel can absorb `s` and `h`. The flat net does that. Report the result that way: learned models beat a misspecified likelihood, and the architecture that won is the one without geometric structure.
@@ -95,6 +97,8 @@ Equivariance error rises with `d` for every estimator that tries to undo the def
 | 50 | 0.00195 ± 0.00005 | 0.353 ± 0.022 |
 | 100 | 0.00192 ± 0.00003 | 0.332 ± 0.006 |
 | 500 | 0.00188 ± 0.00001 | 0.323 ± 0.002 |
+
+![Field MSE against training-set size on log axes: Clifford raw sits on the least-squares floor near 0.002 from 20 samples; the tanh MLP only falls from 0.43 to the always-predict-zero line at 0.32.](figures/mag_efficiency.svg)
 
 `0.32` is the MSE of a model that predicts near-zero field on this disk. The MLP never forms the product in this budget. Clifford is on the floor at the first point in the sweep.
 
@@ -120,6 +124,8 @@ The figure that should travel is `rms / √CRB`, plus the shot-scaled sensitivit
 | 32 | 0.192 | 0.169 | 0.169 | 0.182 | 1.056 | 0.929 |
 | 128 | 0.0925 | 0.0898 | 0.0899 | 0.0910 | 1.016 | 0.987 |
 | 512 | 0.0448 | 0.0449 | 0.0449 | 0.0454 | 0.986 | 0.988 |
+
+![RMS field error against shots per axis on log axes: all three estimators track the square root of the Cramér-Rao bound, which falls as one over root n.](figures/mag_shots.svg)
 
 Error scales as `1/√n`. Sixteen times more shots (32 → 512) cut RMS by about four (0.192 → 0.045). Sensitivity sits at `1.01–1.09` in these units. At 512 shots all three estimators are on the bound.
 
@@ -155,13 +161,20 @@ The n-body stream in the same repo is a reminder that geometry is not an automat
 ## How to reproduce
 
 ```
+scripts/reproduce.sh
+```
+
+That runs the tests, the four sweeps, and `plot_mag_results`, which redraws the figures above. Step by step:
+
+```
 cargo test
 cargo run -p clifford-nn --release --bin train_magnetometer
 cargo run -p clifford-nn --release --bin train_mag_misspec
 cargo run -p clifford-nn --release --bin train_mag_efficiency
 cargo run -p clifford-nn --release --bin train_mag_shots
+cargo run -p clifford-nn --release --bin plot_mag_results
 ```
 
-CSVs land in `results/`. The design note that specifies the protocol is [`docs/design/2026-10-17-clifford-magnetometer-stream-design.md`](design/2026-10-17-clifford-magnetometer-stream-design.md).
+CSVs land in `results/` and figures in `docs/figures/`. The design note that specifies the protocol is [`docs/design/2026-10-17-clifford-magnetometer-stream-design.md`](design/2026-10-17-clifford-magnetometer-stream-design.md).
 
 If you want a next measurement that could still change the story, it is not "add Cl(3,0) and rerun the easy inverse." It is a wrapped-fringe, multi-`T` protocol, or a real (even public) vector-magnetometer log, with the same three estimators and the same refusal to call a noise-floor tie a sensing win.
