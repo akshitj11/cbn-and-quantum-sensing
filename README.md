@@ -164,11 +164,20 @@ flowchart TD
 
 The claim these runs refuse is that a Clifford network upgrades the sensor. In this regime, sensing means getting `B` out of shots, and that takes an arcsin and a 2×2 solve.
 
-## The rest of the repo
+## Beyond the magnetometer
 
-The same stack trains a 2D gravitational n-body message passer, in [`crates/clifford-nn/src/nbody.rs`](crates/clifford-nn/src/nbody.rs) and [`crates/clifford-nn/src/models.rs`](crates/clifford-nn/src/models.rs). Particles carry a scalar mass and a vector position and velocity. On that task the flat net currently reports lower one-step and rollout error than the Clifford net. The algebra is the right function class when the sensor's own product is the missing step, which is the raw-readout experiment above. On this gravity task the flat message passer is the lower-error fit.
+The same stack trains a 2D gravitational n-body message passer. Four bodies each carry a scalar mass and a vector position and velocity, and the net predicts one leapfrog step ([`nbody.rs`](crates/clifford-nn/src/nbody.rs), [`models.rs`](crates/clifford-nn/src/models.rs)). The flat net wins every metric there, equivariance included.
 
-[`clifford-net`](crates/clifford-net/src/lib.rs) serializes a `CliffordLinear` with postcard and averages the coefficients across two nodes. That is a weight average. It does not change the layer.
+| 1000 training samples, mean of 3 seeds | Clifford | flat |
+|---|---:|---:|
+| parameters | 184 | 182 |
+| one-step MSE | 0.000704 | 0.000628 |
+| equivariance error | 0.00845 | 0.00232 |
+| RMS position error after a 10-step rollout | 0.137 | 0.0319 |
+
+Both nets give the same errors at 100 training samples as at 1000, so more data does not change the ranking. The algebra helped the magnetometer where its product was the decoder's missing step. On this gravity task the flat message passer is the better fit.
+
+[`clifford-net`](crates/clifford-net/src/lib.rs) serializes a `CliffordLinear` with postcard and averages weights across nodes: two with `average_snapshots` and `federated_round`, any number with `average_many`. In `federated_nbody`, four nodes each train on a quarter of 800 samples for 5 local epochs, average, and repeat for 30 rounds. The merged model's one-step MSE is `0.00070767`, against `0.00070765` for one node trained on all 800 samples for the same 150 epochs, a 0.003% gap. That is a weight average, and it does not change the layer.
 
 ## Run the magnetometer sweeps
 
