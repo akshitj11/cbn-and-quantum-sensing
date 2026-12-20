@@ -5,8 +5,10 @@
 //! learn the bilinear map through a tanh nonlinearity. We sweep small training
 //! sizes and look for the crossover N below which the geometric prior wins.
 //!
-//! Results go to `results/mag_efficiency.csv`. The honest claim: the Clifford
-//! model reaches the noise floor at smaller N; the gap closes as N grows.
+//! Results go to `results/mag_efficiency.csv`. Measured: the Clifford model is
+//! on the noise floor from N = 20, and the MLP is still near the zero-field
+//! error at N = 500, so there is no crossover in this range. Whether the gap
+//! closes at larger N is untested.
 //!
 //! Run: `cargo run -p clifford-nn --release --bin train_mag_efficiency`
 
