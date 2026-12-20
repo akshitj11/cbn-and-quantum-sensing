@@ -179,17 +179,26 @@ Both nets give the same errors at 100 training samples as at 1000, so more data 
 
 [`clifford-net`](crates/clifford-net/src/lib.rs) serializes a `CliffordLinear` with postcard and averages weights across nodes: two with `average_snapshots` and `federated_round`, any number with `average_many`. In `federated_nbody`, four nodes each train on a quarter of 800 samples for 5 local epochs, average, and repeat for 30 rounds. The merged model's one-step MSE is `0.00070767`, against `0.00070765` for one node trained on all 800 samples for the same 150 epochs, a 0.003% gap. That is a weight average, and it does not change the layer.
 
-## Run the magnetometer sweeps
+## Reproduce
 
 ```bash
-cargo test
-cargo run -p clifford-nn --release --bin train_magnetometer
-cargo run -p clifford-nn --release --bin train_mag_misspec
-cargo run -p clifford-nn --release --bin train_mag_efficiency
-cargo run -p clifford-nn --release --bin train_mag_shots
+scripts/reproduce.sh         # tests, the four magnetometer sweeps, the figures
+scripts/reproduce.sh --all   # the same, plus the n-body sweep and the federated run
 ```
 
-`train_magnetometer` is the clean inversion and the equivariance check. `train_mag_misspec` is the defect table. `train_mag_efficiency` is the raw-product sweep. `train_mag_shots` is the binomial readout against the Cramér-Rao bound. CSVs land in `results/`. The protocol is specified in [docs/design/2026-10-17-clifford-magnetometer-stream-design.md](docs/design/2026-10-17-clifford-magnetometer-stream-design.md). An unsubmitted LaTeX recast of the note is in [docs/arxiv/](docs/arxiv/README.md).
+Every run is seeded, so a rerun gives the same CSVs apart from the timing columns. A Rust toolchain is all it needs: the figures are SVG files written by a binary in this repo, with no plotting library. Each binary also runs on its own with `cargo run --release -p <crate> --bin <name>`.
+
+| binary | question | output | time |
+|---|---|---|---:|
+| `train_magnetometer` | clean readout: noise floor and equivariance | `results/magnetometer_sweep.csv` | 8 s |
+| `train_mag_misspec` | calibration defects | `results/mag_misspec.csv` | 16 s |
+| `train_mag_efficiency` | raw readout: labels needed to form the product | `results/mag_efficiency.csv` | 13 s |
+| `train_mag_shots` | binomial readout against the Cramér-Rao bound | `results/mag_shots.csv` | 18 s |
+| `plot_mag_results` | the three figures | `docs/figures/*.svg` | under 1 s |
+| `train_nbody` | n-body, Clifford against flat | `results/nbody_sweep.csv` | 12 s |
+| `federated_nbody` (in `clifford-net`) | federated against single-node training | printed | 3 s |
+
+Times are from one release-build run. The protocol is specified in the [design note](docs/design/2026-10-17-clifford-magnetometer-stream-design.md), and [docs/arxiv/](docs/arxiv/README.md) holds an unsubmitted LaTeX recast of the study.
 
 ## Limits
 
