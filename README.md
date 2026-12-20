@@ -24,41 +24,32 @@ Clifford wins one row of four, the one where the decoder has to multiply a reado
 
 ![Field MSE against training-set size on log axes: Clifford raw sits on the least-squares floor near 0.002 from 20 samples; the tanh MLP only falls from 0.43 to the always-predict-zero line at 0.32.](docs/figures/mag_efficiency.svg)
 
-## From six readouts to a field
+## The sensor
 
-A spin-1/2 precesses in an unknown planar field. You then read the probability it is still spin-up. Repeat that along six unit axes, with the control phase at `-π/2`, so the fringe is steepest at zero field:
+A spin-1/2 sits in an unknown planar field `B`. A Ramsey sequence lets it precess for a time `T`, then a readout gives the probability `P` that it ended in the excited state. The sensor repeats this along six unit axes spread over a half-circle, with the whole set turned to a random orientation for each sample. The second pulse has phase `-π/2`, which puts zero field on the steepest part of the fringe:
 
 ```
 φ = γ T (B · u)
-P = 1/2 (1 + V sin φ)
-V = exp(-T / T2)
+P = ½ (1 + V sin φ)
+V = exp(−T / T2)
 ```
 
-Defaults are `γ = 1`, `T = 1`, `T2 = 5`, so `V ≈ 0.82`. Fields are drawn uniformly in the disk `|B| ≤ 0.8`, which keeps `|φ| ≤ 0.8` rad. `sin` is monotonic there. The inverse is an arcsin followed by a 2×2 least-squares solve. A network that matches that solve has decoded the record.
+Defaults are `γ = 1`, `T = 1`, `T2 = 5`, so `V ≈ 0.82`, with Gaussian readout noise `σ = 0.02` on each probability. Fields are drawn uniformly in the disk `|B| ≤ 0.8`, which keeps `|φ| ≤ 0.8` rad, where `sin` is monotonic. The inverse is an arcsin per axis followed by a 2×2 least-squares solve.
 
 ```mermaid
-flowchart TD
-  field[True field B]
-  axes[Six unit axes]
-  record[Six readout probabilities]
-  classical["Least squares: arcsin, then a 2x2 solve"]
-  clifford[CliffordMag]
-  flat[FlatMag]
-  estimate[Estimated 2D field]
-
-  field --> record
-  axes --> record
-  record --> classical
-  record --> clifford
-  record --> flat
-  classical --> estimate
-  clifford --> estimate
-  flat --> estimate
+flowchart LR
+  B["Field B"] --> R["Ramsey readout along each axis"]
+  U["Six axes, random orientation"] --> R
+  R --> P["Six probabilities"]
+  P --> LS["Least squares: arcsin, then a 2×2 solve"]
+  P --> NN["Learned decoder: Clifford or flat"]
+  U --> LS
+  U --> NN
+  LS --> E["Field estimate"]
+  NN --> E
 ```
 
-Inside one fringe this inverse is already solved, so a tie on clean data is the expected result. `field MSE` is the mean of `(ΔBx)² + (ΔBy)²` on 500 held-out samples. On the default Gaussian readout (`σ = 0.02`), least squares, Clifford, and flat all report `0.00191`. At 1000 training fields the two nets average `0.001877` over seeds. That number is the readout-noise floor of this protocol.
-
-The fringe slope near zero is about `½ V ≈ 0.41`. Then `σ = 0.02` is about `0.05` of field error on one axis, and six axes combined sit near `0.0016` in the linear approximation. The measured `0.00191` is a little worse because `sin` flattens away from zero and T2 has already removed 18% of the contrast.
+Inside one fringe that inverse is already solved, so a tie on clean data is the expected result. Field MSE, the mean of `(ΔBx)² + (ΔBy)²` over 500 held-out samples, is `0.00191` for least squares and `0.00188` for both nets at 1000 training fields. That is the readout-noise floor. The fringe slope at zero field is `½V ≈ 0.41`, so `σ = 0.02` costs about `0.05` of field per axis, and six axes combine to an MSE near `0.0016`. The measured floor sits about 20% higher because the slope falls as `cos φ` away from zero field.
 
 Rotation is where the two nets separate. Equivariance error is the RMS gap between rotating an estimate and estimating on the rotated sensor. At 1000 training fields it is `0.00092` for Clifford and `0.00152` for flat. The classical inversion is at `6e-8`. Same field error. Clifford sits closer to the group action: a platform rotation `R` sends `B` to `R B`, and the geometric product obeys `R (a b) R̃ = (R a R̃)(R b R̃)`.
 
