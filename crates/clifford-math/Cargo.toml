@@ -5,6 +5,8 @@ description = "Cl(2,0) multivectors and rotors for learning geometric algebra"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
 
 [dependencies]
 

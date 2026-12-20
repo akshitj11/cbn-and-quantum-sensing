@@ -5,6 +5,8 @@ description = "Cl(2,0) layers with analytic gradients, a Ramsey magnetometer sim
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
 
 [dependencies]
 clifford-math = { path = "../clifford-math" }

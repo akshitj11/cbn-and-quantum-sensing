@@ -10,3 +10,5 @@ members = [
 edition = "2021"
 license = "MIT"
 authors = ["akshit <akshitcasual1@gmail.com>"]
+repository = "https://github.com/akshitj11/cbn-and-quantum-sensing"
+homepage = "https://www.akshitjoshi.in/technical-writeups/clifford-neural-layer-and-quantum-sensing"
