@@ -76,23 +76,32 @@ Every term is defined in the [glossary](docs/00-glossary.md), and [docs/clifford
 
 ## Take the product away
 
-Hand every model `v = (P - 1/2) u` and a single linear layer can finish the job. That is why Clifford and flat tie. `CliffordMagRaw` is given the pieces separately, `scalar(P - 1/2)` and `vector(u)`, and forms the observable with one geometric product. That product has no weights. The rest of the net is the same 68-parameter message and update. `FlatMlpMag` sees `[P - 1/2, u_x, u_y]` through a tanh hidden layer of 67 parameters and has to learn the bilinear map from labeled fields.
+Hand every model `(P − ½) u` and one linear layer finishes the job, which is why Clifford and flat tie. The second experiment hands over the pieces instead. `CliffordMagRaw` gets `scalar(P − ½)` and `vector(u)` and multiplies them with one geometric product that has no weights, then runs the same 68-parameter message and update. `FlatMlpMag` gets `[P − ½, u_x, u_y]` and has to learn the bilinear map through a tanh hidden layer, 67 parameters in all.
 
 ```mermaid
 flowchart LR
-  pieces["Raw pieces: P minus 1/2, and the axis u"]
-  clifford["CliffordMagRaw: one unweighted geometric product"]
-  mlp["FlatMlpMag: tanh MLP, 67 parameters"]
-  cresult["Field MSE 0.00196 at 20 labels"]
-  mresult["Field MSE 0.323 after 500 labels"]
-
-  pieces --> clifford --> cresult
-  pieces --> mlp --> mresult
+  pieces["Raw pieces: P − ½ and the axis u"]
+  pieces --> gp["CliffordMagRaw: fixed product (P − ½) u, then 68 trained parameters"]
+  pieces --> mlp["FlatMlpMag: tanh MLP with 67 trained parameters, must learn the product"]
+  gp --> c["Field MSE 0.00196 from 20 labels"]
+  mlp --> m["Field MSE 0.323 after 500 labels"]
 ```
 
-Five seeds, 600 epochs. At 20 labeled fields Clifford is at `0.00196 ± 0.00004`. The MLP is at `0.432 ± 0.057`. After 500 fields Clifford is at `0.00188 ± 0.00001` and the MLP is still at `0.323 ± 0.002`. `0.32` is the error of a model that predicts a field near zero on this disk. The MLP never forms the product inside this budget. The sweep has no crossover. Saying the gap closes for larger `N` would be a prediction. A wider MLP, or an MLP that is allowed an explicit multiply, is a stronger baseline, and neither is in the sweep.
+The Clifford side is told to multiply, so the sweep measures what that one built-in operation is worth in labeled data. With 20 fields it is already on the floor, `0.00196 ± 0.00004` over 5 seeds. The MLP is at `0.432 ± 0.057` and reaches only `0.323 ± 0.002` after 500. Fields uniform in a disk of radius 0.8 have `E|B|² = 0.32`, so that is the error of always predicting zero: the MLP never forms the product in this budget. The sweep has no crossover, and saying the gap closes at larger N would be a prediction. A wider MLP, or one given an explicit multiply, is a stronger baseline, and neither is in the sweep.
 
-Equivariance follows the same split. At 20 fields Clifford is in `0.004` to `0.010`. The MLP is in `0.18` to `0.40`. At 500 fields Clifford is in `0.0002` to `0.002`. The MLP is still in `0.02` to `0.06`.
+Equivariance splits the same way. At 20 fields Clifford is between `0.004` and `0.010` and the MLP between `0.18` and `0.40`. At 500 fields the ranges are `0.0002` to `0.002` and `0.02` to `0.06`.
+
+<details>
+<summary>Field MSE by training-set size, mean ± 1 sd over 5 seeds, 600 epochs</summary>
+
+| labeled fields | Clifford raw | tanh MLP |
+|---:|---:|---:|
+| 20 | 0.00196 ± 0.00004 | 0.432 ± 0.057 |
+| 50 | 0.00195 ± 0.00005 | 0.353 ± 0.022 |
+| 100 | 0.00192 ± 0.00003 | 0.332 ± 0.006 |
+| 500 | 0.00188 ± 0.00001 | 0.323 ± 0.002 |
+
+</details>
 
 ## Calibration, then shot noise
 
