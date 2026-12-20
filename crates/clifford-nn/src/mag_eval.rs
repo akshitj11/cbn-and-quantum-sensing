@@ -256,6 +256,38 @@ mod tests {
     }
 
     #[test]
+    fn gaussian_floor_matches_the_averaged_bound() {
+        // Under Gaussian readout noise the per-sample bound is tr(F^-1) with
+        // F = sum_k (dP_k/dB)(dP_k/dB)^T / sigma^2. Its cos(phi) slope loss is
+        // why the floor sits about 20% above the zero-field estimate.
+        let c = cfg();
+        let data = generate_dataset(&c, 500, 9_999);
+        let floor = estimate_mse(&ClassicalEstimator::new(c), &data);
+        let gt = c.gamma * c.t_evolve;
+        let crb = |field: [f32; 2], axes: &[[f32; 2]]| {
+            let (mut fxx, mut fxy, mut fyy) = (0.0f32, 0.0f32, 0.0f32);
+            for u in axes {
+                let phi = gt * (field[0] * u[0] + field[1] * u[1]);
+                let w = (0.5 * c.contrast() * gt * phi.cos() / c.sigma).powi(2);
+                fxx += w * u[0] * u[0];
+                fxy += w * u[0] * u[1];
+                fyy += w * u[1] * u[1];
+            }
+            (fxx + fyy) / (fxx * fyy - fxy * fxy)
+        };
+        let bound = data.iter().map(|s| crb(s.field, &s.axes)).sum::<f32>() / data.len() as f32;
+        let zero_field = crb([0.0, 0.0], &data[0].axes);
+        assert!(
+            (floor / bound - 1.0).abs() < 0.03,
+            "floor={floor} bound={bound}"
+        );
+        assert!(
+            bound / zero_field > 1.1,
+            "bound={bound} zero_field={zero_field}"
+        );
+    }
+
+    #[test]
     fn crb_decreases_with_more_shots() {
         use crate::magnetometer::base_axes;
         let c = cfg();
