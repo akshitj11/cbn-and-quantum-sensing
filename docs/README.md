@@ -9,3 +9,5 @@ Read in this order if the project is new to you.
 5. [Design notes](design/): the plan each stream was built from. The magnetometer note puts each experiment's expected shape next to what was observed. The n-body note lists the milestones.
 
 The [figures](figures/) are generated, not drawn. `plot_mag_results` redraws them from the sweep CSVs, and `scripts/reproduce.sh` reruns everything that feeds them.
+
+The software citation is [`CITATION.cff`](../CITATION.cff) at the repo root.

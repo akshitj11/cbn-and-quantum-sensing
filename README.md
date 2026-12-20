@@ -234,3 +234,7 @@ scripts/reproduce.sh             every number and figure in one command
 On the network side, Brandstetter, van den Berg, Welling, and Gupta built Clifford layers for PDE modeling ([ICLR 2023, arXiv:2209.04934](https://arxiv.org/abs/2209.04934)), and Ruhe and coauthors developed Geometric Clifford Algebra Networks (ICML 2023) and Clifford group equivariant networks (NeurIPS 2023). Those works cover n-body systems, fluids, and Lorentz-equivariant particle physics. Learned decoders for magnetometers exist too: Meng et al. on vector atomic magnetometry ([Nature Communications 14, 6105, 2023](https://doi.org/10.1038/s41467-023-41676-x)) and Zhang et al. on NV centers (Physical Review A 110, 052417, 2024). The sensing background is Ramsey (1950), Taylor et al. and Maze et al. (2008), and the review by Degen, Reinhard, and Cappellaro (2017). Helstrom (1969) covers the estimation bounds, and Doran and Lasenby's *Geometric Algebra for Physicists* (2003) covers the algebra.
 
 This repo puts the two sides on the same simulated shots: a Clifford layer, a Ramsey likelihood, a classical estimator, and a Cramér-Rao number. Full entries are in [docs/arxiv/refs.bib](docs/arxiv/refs.bib).
+
+## Cite
+
+[CITATION.cff](CITATION.cff) is the software citation. The narrative version is the [writeup](https://www.akshitjoshi.in/technical-writeups/clifford-neural-layer-and-quantum-sensing). The LaTeX draft in [docs/arxiv](docs/arxiv/README.md) is unsubmitted.

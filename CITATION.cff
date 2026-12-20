@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: Clifford neural layers and quantum sensing
+type: software
+authors:
+  - family-names: Joshi
+    given-names: Akshit
+    email: akshitcasual1@gmail.com
+license: MIT
+repository-code: https://github.com/akshitj11/cbn-and-quantum-sensing
+url: https://www.akshitjoshi.in/technical-writeups/clifford-neural-layer-and-quantum-sensing
+abstract: >-
+  A Clifford layer does not make a simulated planar Ramsey magnetometer more
+  sensitive. On a known likelihood it matches least squares and sits on the
+  Cramer-Rao bound. It is decisive only when the decoder must multiply a
+  readout onto the axis it was taken along.
+keywords:
+  - clifford-algebra
+  - geometric-algebra
+  - quantum-sensing
+  - magnetometry
+date-released: 2026-10-17
