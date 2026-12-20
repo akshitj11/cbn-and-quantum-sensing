@@ -103,17 +103,30 @@ Equivariance splits the same way. At 20 fields Clifford is between `0.004` and `
 
 </details>
 
-## Calibration, then shot noise
+## Calibration: the flat net wins
 
-A real device has a bias, a gain, and a T2 you do not know exactly. Defect level `d` sets a hard-iron offset `h = (0.2 d, -0.15 d)`, a soft-iron diagonal `s = (1 + 0.3 d, 1 - 0.2 d)`, and `T2 = 5 (1 - 0.2 d)`. The naive least-squares fit still assumes an ideal sensor (`h = 0`, `s = 1`, `T2 = 5`). The oracle is told the true `(s, h)`.
+![Field MSE against defect level: naive least squares climbs to 0.076, Clifford to 0.017, while flat and oracle least squares stay near 0.002 to 0.003.](docs/figures/mag_misspec.svg)
 
-| d | naive least squares | oracle | Clifford | flat |
+A real device has a bias, a gain, and a T2 you do not know exactly. Defect level `d` sets a hard-iron offset `h = (0.2d, −0.15d)`, a soft-iron gain `s = (1 + 0.3d, 1 − 0.2d)`, and `T2 = 5(1 − 0.2d)`, applied as `B_eff = diag(s) B + h`. Naive least squares still assumes an ideal sensor with `T2 = 5`. The oracle knows `h`, `s`, and `T2`.
+
+At `d = 1` the naive fit is 40× the noise floor, at `0.0761`. The oracle is back near the floor at `0.00240`, and the flat net tracks it at `0.00278`. Clifford beats the naive fit with `0.0171` and loses to flat by 6×.
+
+The flat net is a general 2×2 linear map of the summed observations plus an offset, which is the form the first-order correction takes. The Clifford net can represent the same correction, but only indirectly. Through one geometric product a vector reaches the output vector by a scaled rotation, `v ↦ v (a + b e12)`, so the images of `e1` and `e2` stay orthogonal and equal in length ([test](crates/clifford-math/src/lib.rs)). An unequal soft-iron gain is not of that form, and the net has to build it from paths that pass through the scalar and bivector grades. The 6× gap is consistent with that handicap. This repo does not isolate the cause.
+
+Equivariance stops being the right target here. A world-frame defect breaks the rotation symmetry of the record itself, and the oracle's equivariance error is `0.30` at `d = 1`.
+
+<details>
+<summary>Field MSE by defect level, nets averaged over 3 seeds</summary>
+
+| d | naive least squares | oracle least squares | Clifford | flat |
 |---:|---:|---:|---:|---:|
 | 0.0 | 0.00191 | 0.00191 | 0.00188 | 0.00188 |
 | 0.5 | 0.0221 | 0.00199 | 0.00611 | 0.00207 |
 | 1.0 | 0.0761 | 0.00240 | 0.0171 | 0.00278 |
 
-At `d = 1` the naive fit is about 40× the noise floor. The oracle is back near the floor, at `0.00240`. The flat net tracks it, at `0.00278`. Clifford beats the naive fit (`0.0171` against `0.0761`) and loses to flat by about 6×. The defect is a world-frame diagonal scale plus an offset. A rotor does not represent that map. A linear map on `v`, plus the constant channel, can absorb `s` and `h`. The flat net is that function class.
+</details>
+
+## Shot noise against the Cramér-Rao bound
 
 Gaussian `σ` is a convenience. A projective readout of `n` shots is a binomial count. Per axis, the slope is `dP/dB_proj = ½ V γ T cos φ`, the variance of the estimated probability is `P(1-P)/n`, and the Cramér-Rao bound is the trace of the inverse Fisher matrix summed over the six axes. The ratio that should travel is `rms / sqrt(CRB)`. A ratio near 1 means the estimator used the shots. A ratio of 0.5 would mean the Fisher matrix is wrong.
 
