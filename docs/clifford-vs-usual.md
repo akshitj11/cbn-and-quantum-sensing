@@ -4,26 +4,26 @@
 
 - You still have **parameters**, a **forward pass**, a **loss**, and **optimization**.
 - You still stack **layers** and train on data.
-- A “distributed network” still means **nodes**, **messages**, and **synchronized state** — that part is independent of Clifford algebra.
+- A distributed network still means **nodes**, **messages**, and **synchronized state**. That part does not depend on Clifford algebra.
 
-## What changes (the important part)
+## What changes
 
-| Usual network | Clifford-based network |
-|---------------|------------------------|
-| Features are a flat vector in ℝⁿ | Features are **multivectors** (typed grades: scalar, vector, bivector, …) |
-| Layer = matrix multiply + bias | Layer = **geometric product** with learnable multivector weights, then grade-aware combine |
-| Dot product mixes components linearly | GP is **non-commutative**; composition matches rotation/reflection structure |
-| Rotation of input is data augmentation only | With the right layer, **rotate input ≈ rotate output** (equivariance) |
-| One number per neuron | One **multivector** per channel; each grade has meaning |
+| Usual network | Clifford network |
+|---------------|------------------|
+| Features are a flat vector in ℝⁿ | Features are **multivectors** with typed grades: scalar, vector, bivector |
+| Layer = matrix multiply + bias | Layer = **geometric product** with learned multivector weights, summed over input channels |
+| A matrix entry scales one component into another | The product of two vectors gives their dot product (scalar) and wedge product (bivector) at once, and order matters |
+| Rotation robustness has to come from data or augmentation | With even weights (scalar plus bivector) a layer commutes with rotation exactly. Vector parts in the weights break that, and they are also what lets a layer encode a fixed direction such as a sensor offset |
+| One number per neuron | One **multivector** per channel, and each grade has a meaning |
 
 ## Intuition in one sentence
 
-A usual net treats `(vx, vy)` as two unrelated floats. A Clifford net treats them as a **vector in an algebra** whose products encode geometry (e.g. area as bivector), so the **same operation** can represent physically consistent transforms.
+A usual net treats `(vx, vy)` as two unrelated floats. A Clifford net treats them as a **vector in an algebra** whose product encodes geometry (an area is a bivector), so a single operation can carry a rotation consistently.
 
 ## In this repo
 
-- **Math:** `clifford-math` — Cl(2,0), rotors, sandwich.
-- **NN:** `clifford-nn` — encode flow fields, `CliffordLinear`, tiny training loop.
-- **Net:** `clifford-net` — serialize weights and average across two nodes (federated-style step).
+- **Math:** `clifford-math` has the Cl(2,0) multivector, the geometric product and its VJP, rotors, and the sandwich product.
+- **NN:** `clifford-nn` has `CliffordLinear` and `FlatLinear` with analytic backward passes, the Ramsey magnetometer simulator with its models and evaluation, and the 2D n-body stream.
+- **Net:** `clifford-net` serializes layer weights with postcard and averages them across any number of nodes. The federated n-body run uses it with four shards.
 
-Read [Clifford Neural Layers (Brandstetter et al.)](https://arxiv.org/abs/2209.04934) when you want the full PDE/CNN story; this sprint is the minimal slice.
+[Clifford Neural Layers (Brandstetter et al.)](https://arxiv.org/abs/2209.04934) covers the full PDE and CNN story. This repo is a small CPU-only slice of it.
