@@ -55,6 +55,12 @@ pub fn rotation_flow_step(field: &[Multivector2], dt: f32, omega: f32) -> Vec<Mu
 
 /// Clifford linear map: for each output channel, weighted sum of GP(input_channel_j, weight_ij).
 /// Weights are full multivectors per (out, in) pair.
+///
+/// The map commutes with rotation exactly when every weight is even (scalar plus
+/// bivector): even elements commute with rotors, so GP(R x R̃, w) = R GP(x, w) R̃.
+/// A vector part in any weight breaks this. `new` gives every weight a vector part
+/// and training is free to keep one, so the models built on this layer measure
+/// their equivariance error rather than assume it.
 #[derive(Clone, Debug)]
 pub struct CliffordLinear {
     /// `weights[out][in]` = multivector kernel
