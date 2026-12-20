@@ -175,7 +175,7 @@ The same stack trains a 2D gravitational n-body message passer. Four bodies each
 | equivariance error | 0.00845 | 0.00232 |
 | RMS position error after a 10-step rollout | 0.137 | 0.0319 |
 
-Both nets give the same errors at 100 training samples as at 1000, so more data does not change the ranking. The algebra helped the magnetometer where its product was the decoder's missing step. On this gravity task the flat message passer is the better fit.
+Every metric changes by less than 4% between 100 and 1000 training samples, so more data does not change the ranking. The algebra helped the magnetometer where its product was the decoder's missing step. On this gravity task the flat message passer is the better fit.
 
 [`clifford-net`](crates/clifford-net/src/lib.rs) serializes a `CliffordLinear` with postcard and averages weights across nodes: two with `average_snapshots` and `federated_round`, any number with `average_many`. In `federated_nbody`, four nodes each train on a quarter of 800 samples for 5 local epochs, average, and repeat for 30 rounds. The merged model's one-step MSE is `0.00070767`, against `0.00070765` for one node trained on all 800 samples for the same 150 epochs, a 0.003% gap. That is a weight average, and it does not change the layer.
 
@@ -199,6 +199,25 @@ Every run is seeded, so a rerun gives the same CSVs apart from the timing column
 | `federated_nbody` (in `clifford-net`) | federated against single-node training | printed | 3 s |
 
 Times are from one release-build run. The protocol is specified in the [design note](docs/design/2026-10-17-clifford-magnetometer-stream-design.md), and [docs/arxiv/](docs/arxiv/README.md) holds an unsubmitted LaTeX recast of the study.
+
+## Repository map
+
+```text
+crates/clifford-math/            Cl(2,0) multivectors, the geometric product, its gradient gp_vjp, rotors
+crates/clifford-nn/src/
+  lib.rs                         CliffordLinear, FlatLinear, and a rotation-flow toy task
+  magnetometer.rs                Ramsey simulator with calibration defects and binomial shots
+  mag_models.rs                  CliffordMag, FlatMag, CliffordMagRaw, FlatMlpMag, least squares
+  mag_eval.rs                    training, field MSE, equivariance error, Cramér-Rao bound
+  nbody.rs, models.rs, eval.rs   n-body simulator, its two nets, and their metrics
+  bin/                           one binary per experiment, plus plot_mag_results
+crates/clifford-net/             weight snapshots, federated averaging, federated_nbody
+docs/                            glossary, whitepaper, paper draft, design notes, figures
+results/                         CSVs from the last run
+scripts/reproduce.sh             every number and figure in one command
+```
+
+[docs/README.md](docs/README.md) gives a reading order for the documents.
 
 ## Limits
 
