@@ -1,10 +1,15 @@
-# Clifford networks on a planar Ramsey magnetometer
+# Clifford neural layers and quantum sensing
 
-A Clifford layer does not make this quantum sensor more sensitive. On a simulated planar Ramsey magnetometer it matches a least-squares inversion of the known likelihood, sits on the Cramér-Rao bound at 512 shots (`rms / sqrt(CRB) ≈ 0.99`), and loses to a plain linear net on hard-iron and soft-iron calibration. It wins in one place: forming `(P - 1/2) * axis` with a geometric product. With 20 labeled fields, a 68-parameter Cl(2,0) net is on the noise floor (`field MSE ≈ 0.002`). A parameter-matched tanh MLP is still at `0.32` after 500 fields.
+[![CI](https://github.com/akshitj11/cbn-and-quantum-sensing/actions/workflows/ci.yml/badge.svg)](https://github.com/akshitj11/cbn-and-quantum-sensing/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Writeup](https://img.shields.io/badge/writeup-akshitjoshi.in-222222.svg)](https://www.akshitjoshi.in/technical-writeups/clifford-neural-layer-and-quantum-sensing)
+[![Paper](https://img.shields.io/badge/paper-PDF-b31b1b.svg)](docs/arxiv/main.pdf)
 
-The qubit stays as noisy as the shots. This repo measures the cost of the inverse: six readout probabilities in, a 2D field out. The algebra makes one step of that map free, multiplying the scalar readout onto the axis it was taken along.
+A Clifford layer does not make a quantum sensor more sensitive. On a simulated planar Ramsey magnetometer it ties a least-squares inversion of the known likelihood, sits on the Cramér-Rao bound at 512 shots (`rms/√CRB ≈ 0.99`), and loses to a plain linear net by 6× on hard-iron and soft-iron calibration. It wins in one place: multiplying a readout onto the axis it was taken along. Handed the raw readout and axis separately, a 68-parameter Cl(2,0) net multiplies them with one fixed geometric product and reaches the noise floor (`field MSE ≈ 0.002`) from 20 labeled fields. A tanh MLP with 67 parameters has to learn that product, and after 500 fields it is still at `0.32`, the error of always predicting zero.
 
-The code is a CPU-only Rust workspace. [`clifford-math`](crates/clifford-math/src/lib.rs) is Cl(2,0): multivectors, the geometric product, its vector-Jacobian product, and rotor sandwiching. [`clifford-nn`](crates/clifford-nn/src/lib.rs) is the layer, the Ramsey simulator, and the training loops. Gradients of the product are written out by hand. Sweeps finish in minutes on one thread. Full tables are in the [published note](https://www.akshitjoshi.in/technical-writeups/clifford-neural-layer-and-quantum-sensing) and in [docs/clifford-magnetometer-whitepaper.md](docs/clifford-magnetometer-whitepaper.md).
+The sensor reports how strongly a magnetic field points along each of six directions, and a decoder turns those six numbers back into the field. With the sensor's physics known, a textbook formula already decodes about as well as the noise allows. When the decoder has to be learned from examples, a network built on the geometric product needs very few, because that product is the decoder's central step.
+
+Everything runs on a CPU in plain Rust, with hand-written gradients for the geometric product and a seeded simulator. [`scripts/reproduce.sh`](scripts/reproduce.sh) rebuilds every number and figure below in about a minute. The [writeup](https://www.akshitjoshi.in/technical-writeups/clifford-neural-layer-and-quantum-sensing) tells the story, the [whitepaper](docs/clifford-magnetometer-whitepaper.md) has the full tables, and the [paper draft](docs/arxiv/main.pdf) is the same study in six pages.
 
 ## From six readouts to a field
 
