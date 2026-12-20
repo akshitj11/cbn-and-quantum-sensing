@@ -51,19 +51,28 @@ flowchart LR
 
 Inside one fringe that inverse is already solved, so a tie on clean data is the expected result. Field MSE, the mean of `(ΔBx)² + (ΔBy)²` over 500 held-out samples, is `0.00191` for least squares and `0.00188` for both nets at 1000 training fields. That is the readout-noise floor. The fringe slope at zero field is `½V ≈ 0.41`, so `σ = 0.02` costs about `0.05` of field per axis, and six axes combine to an MSE near `0.0016`. The measured floor sits about 20% higher because the slope falls as `cos φ` away from zero field. Averaged over the 500 test fields with that slope, the Cramér-Rao bound for this readout is `0.00189`, 1% under the measured floor ([test](crates/clifford-nn/src/mag_eval.rs)).
 
-Rotation is where the two nets separate. Equivariance error is the RMS gap between rotating an estimate and estimating on the rotated sensor. At 1000 training fields it is `0.00092` for Clifford and `0.00152` for flat. The classical inversion is at `6e-8`. Same field error. Clifford sits closer to the group action: a platform rotation `R` sends `B` to `R B`, and the geometric product obeys `R (a b) R̃ = (R a R̃)(R b R̃)`.
+## What the layer computes
 
-## What the layer multiplies
+Each channel holds one multivector, four numbers `[s, e1, e2, e12]`: a scalar, a 2D vector, and a bivector, which stands for an oriented area in the plane. The geometric product uses `e1² = e2² = 1` and `e1 e2 = −e2 e1 = e12`. A scalar times a vector scales the vector, so `(P − ½) u` is a single product. A rotor `R = cos(θ/2) − sin(θ/2) e12` turns a multivector through the sandwich `R x R̃`, where `R̃` flips the sign of the bivector.
 
-A usual layer stores `(vx, vy)` as two floats and mixes them with a matrix. Here each channel is one multivector, four coefficients `[s, e1, e2, e12]`: a scalar, a 2D vector, and a bivector (an oriented area in the plane). Grade is which of those pieces you are looking at.
+`CliffordLinear` sums `geometric_product(input_j, weight_ij)` over input channels, with a full multivector for every weight, and `gp_vjp` is its exact backward pass. `CliffordMag` stacks two of them in the message-passing shape of the n-body net in this repo:
 
-The geometric product in Cl(2,0) uses `e1² = e2² = 1` and `e1 e2 = -e2 e1 = e12`. Multiply a scalar by a vector and you scale that vector. That is `(P - 1/2) * u`. A rotor is the even piece, scalar plus bivector. Sandwiching, `R x R̃`, rotates `x`. `R̃` is the reverse: the bivector flips sign.
+```mermaid
+flowchart LR
+  subgraph axis["Each of the six axes, shared weights"]
+    obs["Input: the vector (P − ½) u"] --> msg["Message layer: 1 → 8 multivector channels"]
+  end
+  msg --> sum["Sum over axes"]
+  sum --> upd["Update layer: 9 → 1 channel"]
+  one["Constant channel 1"] --> upd
+  upd --> out["Field estimate: the vector part"]
+```
 
-`CliffordLinear` is one layer of that product. For each output channel it sums `geometric_product(input_j, weight_ij)`. Every weight is a full multivector, so one input-output pair carries four scalars. The backward pass is `gp_vjp`, the exact vector-Jacobian product of that bilinear map.
+The sum makes the estimate independent of axis order, and the constant channel lets the update add a fixed offset, which is where a hard-iron bias can go. Hidden width 8 gives 68 parameters. `FlatMag` is the same message, sum, and update on plain floats, with 70. `CliffordMagRaw`, used below, differs only in its input: it receives `scalar(P − ½)` and `vector(u)` and multiplies them with one unweighted geometric product. Training is full-batch SGD on analytic gradients, learning rate `0.1`, 400 epochs.
 
-`CliffordMag` stacks two of those layers in the same shape as the n-body net in this repo. Each of the six axes is one node. The message reads the vector observation `v = (P - 1/2) u`, which already contains the product. Messages sum, so axis order drops out. The update reads the field from the vector grade. An extra constant channel lets that update learn an additive bias, which is where a hard-iron offset can land. Hidden width 8 is 68 scalar parameters. `FlatMag` is the same message, sum, and update on ordinary floats, matched at 70 parameters. Training is full-batch analytic SGD, learning rate `0.1`, 400 epochs.
+Rotating the sensor together with the field leaves the record unchanged, so the estimate should turn with the axes. A Clifford layer guarantees that exactly when every weight is even, scalar plus bivector, because even elements commute with rotors: `(R x R̃) w = R (x w) R̃`. A vector part in any weight breaks it. The default weights have one, and zeroing those parts in a fresh `CliffordMag` drops its equivariance error from `2e-2` to `2e-9` ([algebra test](crates/clifford-math/src/lib.rs), [model test](crates/clifford-nn/src/mag_eval.rs)). Trained nets keep vector parts. At 1000 fields their equivariance error, the RMS gap between rotating an estimate and estimating on rotated axes, is `0.00092` for Clifford against `0.00152` for flat and `6e-8` for least squares. Clifford sits closer to the symmetry with the same field error.
 
-Terms: [docs/00-glossary.md](docs/00-glossary.md). The same layer next to a matrix multiply: [docs/clifford-vs-usual.md](docs/clifford-vs-usual.md).
+Every term is defined in the [glossary](docs/00-glossary.md), and [docs/clifford-vs-usual.md](docs/clifford-vs-usual.md) sets the layer beside a matrix multiply.
 
 ## Take the product away
 
